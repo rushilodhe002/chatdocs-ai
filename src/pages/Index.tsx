@@ -3,6 +3,7 @@ import { ChatSidebar } from "@/components/ChatSidebar";
 import { ChatArea } from "@/components/ChatArea";
 import { Message } from "@/components/ChatMessage";
 import { useToast } from "@/hooks/use-toast";
+import { useVoicePlayback } from "@/hooks/useVoice";
 
 const API_BASE_URL = "http://157.20.215.17:8007";
 
@@ -11,6 +12,7 @@ const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { toast } = useToast();
+  const { speak } = useVoicePlayback();
 
   const handleSendMessage = useCallback(
     async (content: string) => {
@@ -50,6 +52,7 @@ const Index = () => {
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, aiMessage]);
+        speak(aiMessage.content);
       } catch (error) {
         console.error("Chat error:", error);
         toast({
@@ -67,11 +70,12 @@ const Index = () => {
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, errorMessage]);
+        speak(errorMessage.content);
       } finally {
         setIsLoading(false);
       }
     },
-    [toast]
+    [toast, speak]
   );
 
   return (
