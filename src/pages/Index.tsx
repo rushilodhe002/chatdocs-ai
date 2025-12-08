@@ -25,13 +25,14 @@ const Index = () => {
       setIsLoading(true);
 
       try {
-        const response = await fetch(`${API_BASE_URL}/chat/`, {
+        const response = await fetch(`${API_BASE_URL}/chat`, {
           method: "POST",
           headers: {
+            "Accept": "application/json",
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            message: content,
+            query: content,
           }),
         });
 
@@ -45,7 +46,7 @@ const Index = () => {
         const aiMessage: Message = {
           id: (Date.now() + 1).toString(),
           role: "assistant",
-          content: data.response || data.message || data.answer || "I received your message. How can I help you further?",
+          content: data.answer || "I received your message. How can I help you further?",
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, aiMessage]);
