@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Send, Loader2, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ interface ChatInputProps {
 export const ChatInput = ({ onSend, isLoading, disabled }: ChatInputProps) => {
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const navigate = useNavigate();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,27 +57,49 @@ export const ChatInput = ({ onSend, isLoading, disabled }: ChatInputProps) => {
             "min-h-[48px] max-h-[150px]"
           )}
         />
-        <Button
-          type="submit"
-          size="icon"
-          disabled={!message.trim() || isLoading || disabled}
-          className={cn(
-            "m-2 rounded-xl transition-all duration-200",
-            message.trim() && !isLoading
-              ? "bg-primary hover:bg-primary/90 animate-pulse-glow"
-              : "bg-muted text-muted-foreground"
-          )}
-        >
-          {isLoading ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Send className="w-4 h-4" />
-          )}
-        </Button>
+        <div className="flex items-center gap-1 pr-2 pb-2">
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            onClick={() => navigate("/voice")}
+            disabled={disabled}
+            className={cn(
+              "rounded-xl transition-all duration-200",
+              "bg-muted text-muted-foreground hover:text-foreground"
+            )}
+            aria-label="Open voice mode"
+          >
+            <Mic className="w-4 h-4" />
+          </Button>
+          <Button
+            type="submit"
+            size="icon"
+            disabled={!message.trim() || isLoading || disabled}
+            className={cn(
+              "rounded-xl transition-all duration-200",
+              message.trim() && !isLoading
+                ? "bg-primary hover:bg-primary/90 animate-pulse-glow"
+                : "bg-muted text-muted-foreground"
+            )}
+          >
+            {isLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
       </div>
-      <p className="text-[10px] text-muted-foreground text-center mt-2">
-        Press Enter to send, Shift + Enter for new line
-      </p>
+      <div className="mt-2 space-y-1 text-[10px] text-center">
+        <p className="text-muted-foreground">
+          Press Enter to send, Shift + Enter for new line
+        </p>
+        <div className="flex items-center justify-center gap-2 text-primary text-xs">
+          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+          <span>Tap the mic to enter voice-to-voice mode.</span>
+        </div>
+      </div>
     </form>
   );
 };

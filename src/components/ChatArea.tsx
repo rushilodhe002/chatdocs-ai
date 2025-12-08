@@ -59,25 +59,9 @@ export const ChatArea = ({
               Welcome to AI Chat
             </h3>
             <p className="text-muted-foreground max-w-md">
-              Upload a PDF document using the sidebar and start asking questions.
-              I'll help you extract insights from your documents.
+              Upload a PDF using the sidebar and ask any question you like. I'll
+              respond directly to what you say or type - no predefined prompts.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 w-full max-w-lg">
-              {[
-                "Summarize this document",
-                "What are the key points?",
-                "Explain the main concepts",
-                "Find specific information",
-              ].map((suggestion, index) => (
-                <button
-                  key={index}
-                  onClick={() => onSendMessage(suggestion)}
-                  className="text-left p-3 rounded-xl border border-border bg-card hover:bg-secondary transition-colors text-sm text-foreground"
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
           </div>
         ) : (
           <>
