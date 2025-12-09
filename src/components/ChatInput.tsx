@@ -15,6 +15,29 @@ export const ChatInput = ({ onSend, isLoading, disabled }: ChatInputProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const navigate = useNavigate();
 
+  const enterFullscreen = () => {
+    if (typeof document === "undefined") return;
+    if (document.fullscreenElement) return;
+
+    const element = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void>;
+      msRequestFullscreen?: () => Promise<void>;
+      mozRequestFullScreen?: () => Promise<void>;
+    };
+
+    const request =
+      element.requestFullscreen ||
+      element.webkitRequestFullscreen ||
+      element.msRequestFullscreen ||
+      element.mozRequestFullScreen;
+
+    if (request) {
+      request.call(element).catch(() => {
+        // Ignore fullscreen errors; navigation should still proceed.
+      });
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim() && !isLoading && !disabled) {
@@ -62,7 +85,10 @@ export const ChatInput = ({ onSend, isLoading, disabled }: ChatInputProps) => {
             type="button"
             size="icon"
             variant="ghost"
-            onClick={() => navigate("/voice")}
+            onClick={() => {
+              enterFullscreen();
+              navigate("/voice");
+            }}
             disabled={disabled}
             className={cn(
               "rounded-xl transition-all duration-200",

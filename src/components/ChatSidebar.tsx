@@ -112,8 +112,8 @@ export const ChatSidebar = ({ isOpen, onClose }: ChatSidebarProps) => {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed lg:relative inset-y-0 left-0 z-50 w-72 bg-sidebar border-r border-border flex flex-col transition-transform duration-300 ease-in-out",
-          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          "fixed inset-y-0 left-0 z-50 w-72 bg-sidebar border-r border-border flex flex-col transition-transform duration-300 ease-in-out shadow-lg shadow-black/5",
+          isOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Header */}
@@ -130,7 +130,6 @@ export const ChatSidebar = ({ isOpen, onClose }: ChatSidebarProps) => {
           <Button 
             variant="ghost" 
             size="icon" 
-            className="lg:hidden"
             onClick={onClose}
           >
             <X className="w-5 h-5" />
