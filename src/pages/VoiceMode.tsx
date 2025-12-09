@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Mic, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,29 @@ const VoiceMode = () => {
   } = useSpeechRecognition({
     onTranscriptionComplete: handleVoiceQuery,
   });
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (document.fullscreenElement) return;
+
+    const element = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void>;
+      msRequestFullscreen?: () => Promise<void>;
+      mozRequestFullScreen?: () => Promise<void>;
+    };
+
+    const request =
+      element.requestFullscreen ||
+      element.webkitRequestFullscreen ||
+      element.msRequestFullscreen ||
+      element.mozRequestFullScreen;
+
+    if (request) {
+      request.call(element).catch(() => {
+        // Ignore fullscreen denials; voice mode still works.
+      });
+    }
+  }, []);
 
   const statusLabel = useMemo(() => {
     if (!isSupported) return "Voice not supported in this browser.";

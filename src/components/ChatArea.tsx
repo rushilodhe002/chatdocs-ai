@@ -1,10 +1,12 @@
 import { useRef, useEffect } from "react";
-import { Menu, Sparkles } from "lucide-react";
+import { Menu, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatMessage, TypingIndicator, Message } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
+import { cn } from "@/lib/utils";
 
 interface ChatAreaProps {
+  isSidebarOpen: boolean;
   messages: Message[];
   isLoading: boolean;
   onSendMessage: (message: string) => void;
@@ -12,6 +14,7 @@ interface ChatAreaProps {
 }
 
 export const ChatArea = ({
+  isSidebarOpen,
   messages,
   isLoading,
   onSendMessage,
@@ -28,7 +31,12 @@ export const ChatArea = ({
   }, [messages, isLoading]);
 
   return (
-    <div className="flex-1 flex flex-col h-screen">
+    <div
+      className={cn(
+        "flex-1 flex flex-col h-screen transition-[margin] duration-300 ease-in-out",
+        isSidebarOpen ? "lg:ml-72" : "lg:ml-0"
+      )}
+    >
       {/* Header */}
       <header className="h-16 border-b border-border flex items-center justify-between px-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="flex items-center gap-3">
@@ -41,6 +49,25 @@ export const ChatArea = ({
             <Menu className="w-5 h-5" />
           </Button>
           <h2 className="font-semibold text-foreground">Chat</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hidden lg:inline-flex items-center gap-2 text-xs text-muted-foreground"
+            onClick={onToggleSidebar}
+            aria-pressed={isSidebarOpen}
+          >
+            {isSidebarOpen ? (
+              <>
+                <ChevronLeft className="w-4 h-4" />
+                Hide sidebar
+              </>
+            ) : (
+              <>
+                <ChevronRight className="w-4 h-4" />
+                Show sidebar
+              </>
+            )}
+          </Button>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary px-3 py-1.5 rounded-full">
           <Sparkles className="w-3 h-3 text-primary" />

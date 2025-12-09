@@ -10,7 +10,9 @@ const API_BASE_URL = "http://157.20.215.17:8007";
 const Index = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches
+  );
   const { toast } = useToast();
   const { speak } = useVoicePlayback();
 
@@ -78,6 +80,10 @@ const Index = () => {
     [toast, speak]
   );
 
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarOpen((prev) => !prev);
+  }, []);
+
   return (
     <div className="flex min-h-screen bg-background">
       <ChatSidebar
@@ -85,10 +91,11 @@ const Index = () => {
         onClose={() => setIsSidebarOpen(false)}
       />
       <ChatArea
+        isSidebarOpen={isSidebarOpen}
         messages={messages}
         isLoading={isLoading}
         onSendMessage={handleSendMessage}
-        onToggleSidebar={() => setIsSidebarOpen(true)}
+        onToggleSidebar={toggleSidebar}
       />
     </div>
   );
