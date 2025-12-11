@@ -146,16 +146,26 @@ export const useVoicePlayback = () => {
     const matchesLang = (voice: SpeechSynthesisVoice, target: string) =>
       (voice.lang || "").toLowerCase().startsWith(target);
 
-    const indianLangVoice = voices.find(
-      (voice) => matchesLang(voice, "en-in") || matchesLang(voice, "hi-in")
+    // Prioritize English India (en-IN)
+    const indianEnglishVoice = voices.find((voice) =>
+      matchesLang(voice, "en-in")
     );
+
+    // Also allow Hindi India (hi-IN) to keep the Indian accent if en-IN is missing
+    const indianHindiVoice = voices.find((voice) =>
+      matchesLang(voice, "hi-in")
+    );
+
+    // Fallback to voices with "India" in the name
     const indianNamedVoice = voices.find((voice) =>
       voice.name.toLowerCase().includes("india") ||
       voice.name.toLowerCase().includes("indian")
     );
+
+    // Fallback to any English voice (en-US, en-GB, etc.)
     const englishVoice = voices.find((voice) => matchesLang(voice, "en"));
 
-    return indianLangVoice || indianNamedVoice || englishVoice || voices[0];
+    return indianEnglishVoice || indianHindiVoice || indianNamedVoice || englishVoice || voices[0];
   }, []);
 
   const speak = useCallback(
@@ -170,7 +180,12 @@ export const useVoicePlayback = () => {
 
       if (voice) {
         utterance.voice = voice;
-        utterance.lang = voice.lang;
+        // If the voice is Hindi, force English locale to encourage English number pronunciation
+        if (voice.lang.toLowerCase().startsWith("hi")) {
+          utterance.lang = "en-IN";
+        } else {
+          utterance.lang = voice.lang;
+        }
       } else {
         utterance.lang = "en-IN";
       }
